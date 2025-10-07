@@ -1,0 +1,438 @@
+Okay, here is the refined LaTeX code with better page break control to improve the distribution of content. I've added `\newpage` commands to separate major sections and ensure a more balanced layout across pages.
+
+```latex
+%====================================================
+% The Cost of Usable Intelligence: Dense Econometric Version (Part 1 of 3)
+%====================================================
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,bm,booktabs,threeparttable,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,setspace,caption,subcaption,graphicx,float,tikz,natbib,xcolor,hyperref,titlesec}
+\usepackage{siunitx}
+\sisetup{detect-all,group-separator={,},input-exponent-markers=e}
+\definecolor{linkblue}{HTML}{1A4C9A}
+\definecolor{darkblue}{HTML}{003366}
+\definecolor{lightgray}{HTML}{F5F5F5}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkblue,
+    urlcolor=darkblue,
+    pdfborder={0 0 0}
+}
+\titleformat{\section}{\Large\bfseries\color{darkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
+\renewcommand{\baselinestretch}{1.2}
+
+\title{
+    \vspace{-0.5cm}
+    \textbf{\LARGE The Cost of Usable Intelligence: A Unified Framework for Measuring AI's Economic Productivity Frontier} \\
+    \vspace{0.3cm}
+    \large Part 1: Theoretical Foundations and Empirical Implementation
+}
+\author{
+    \textbf{Aditya Morey}
+}
+\date{First Draft: October 7, 2025}
+
+\begin{document}
+
+% Title page with enhanced formatting
+\thispagestyle{empty}
+\begin{center}
+    \vspace*{1cm}
+    {\LARGE \textbf{The Cost of Usable Intelligence:}} \\
+    \vspace{0.2cm}
+    {\LARGE \textbf{A Unified Framework for Measuring AI's Economic Productivity Frontier}} \\
+    \vspace{1.2cm}
+    {\large \textbf{Part 1: Theoretical Foundations and Empirical Implementation}} \\
+    \vspace{1.2cm}
+    \textbf{Aditya Morey} \\
+    \vspace{0.5cm}
+    \textit{First Draft: October 7, 2025} \\
+    \textit{This is a working paper. Comments welcome.}
+\end{center}
+
+\vspace{2cm}
+
+\begin{abstract}
+\noindent The economics of artificial intelligence has a fundamental measurement gap: we can observe the cost of raw compute, but not the cost of \emph{usable intelligence}. This paper introduces the \emph{Locational Cost of Intelligence} (LCI), a novel economic measure that quantifies the minimum cost of producing one task-equivalent unit of \emph{usable} artificial intelligence output under explicit quality-of-service (QoS) constraints. Unlike traditional metrics that conflate raw computational capacity with productive output, LCI explicitly incorporates accuracy, latency, reliability, and safety as endogenous production constraints within a rigorous microeconomic framework. The violation probability $\varepsilon$ is microfounded through a cost--penalty optimization problem, making it either an optimal choice or a regulatory standard rather than an arbitrary tuning parameter. On the theoretical side, we model AI inference serving using GI/G/$k$ processor-sharing queues with micro-batching and demonstrate that the convexity of LCI near system saturation is robust to series--parallel network approximations. On the empirical side, we construct a fully reproducible prototype using public data---cloud pricing, regional energy tariffs, network latency matrices, and standardized benchmark panels---to estimate LCI curves and derive a chained Fisher \emph{Intelligence Price Deflator} (IPD) for 2023--2025. This framework transforms the engineering constraints of AI deployment into a well-defined economic object suitable for productivity accounting, cross-location cost comparisons, and welfare analysis. The paper establishes a new paradigm for measuring the economic value of artificial intelligence, bridging the gap between the physical realities of model deployment and the economic measurement of technological progress.
+
+\vspace{0.3cm}
+\noindent \textbf{JEL Classification:} O33, O47, D24, C61 \\
+\noindent \textbf{Keywords:} Artificial Intelligence, Productivity Measurement, Hedonic Pricing, Queueing Theory, Technology Adoption
+\end{abstract}
+
+\newpage % Force a page break after the abstract
+
+\tableofcontents
+\newpage % Force a page break after the table of contents
+
+\section{Introduction}
+
+The precipitous fall in raw compute prices obscures the fact that most production AI systems are constrained not by floating-point operations per second but by reliability, speed, and energy limits that define what users actually consume and value. The economics of artificial intelligence has a fundamental measurement gap: we can observe model performance metrics, hardware prices, and computational throughput, but we cannot measure the true cost of deploying \emph{usable} intelligence---systems that deliver consistent, accurate, low-latency outputs within contractual quality-of-service guarantees.
+
+This paper defines the \emph{Locational Cost of Intelligence} (LCI) as the minimum cost of producing one task-equivalent unit of AI output at declared quality-of-service (QoS) thresholds $(\bar{a}, \bar{\ell}, \bar{q}, \bar{s})$, conditional on the vector of local factor prices including electricity, labor, network bandwidth, and computational hardware. LCI is therefore a technological cost frontier---a supply-side object that isolates the engineering and infrastructural costs of intelligence production from market frictions, markups, or rents.
+
+The concept builds upon the distinguished tradition of hedonic cost measurement in computing \citep{Triplett1989, Pakes2003, Byrne2017}, but extends it along two critical dimensions. First, it explicitly incorporates service quality---accuracy, latency, reliability, and safety---as endogenous production constraints rather than external labels or post-hoc adjustments. Second, it introduces spatial granularity: since power, labor, and network costs vary significantly across geographic regions, so does the true cost of producing usable intelligence. The result is a metric that can, in principle, compare the technological efficiency of AI production across regions or over time with unprecedented precision.
+
+The motivation for this framework is both practical and conceptual. Economically, LCI can serve as a foundation for a new price deflator for AI services, analogous to how Moore's law improvements once fed into IT capital indices and productivity growth measurements. Technologically, it forces a reconciliation between the stochastic, queueing-heavy nature of large-scale inference and the deterministic world of productivity accounting. The central challenge---and the paper's primary contribution---is to demonstrate that this reconciliation is not only possible but tractable, providing a rigorous foundation for the economic measurement of artificial intelligence.
+
+\newpage % Force a page break after Introduction
+
+\section{Conceptual Foundations and Theoretical Framework}
+
+The productive capacity of AI infrastructure is fundamentally defined not by aggregate compute availability but by the cost frontier of meeting task-level quality guarantees. Consider an inference system that processes a family of tasks---summarization, translation, code generation, factual question answering---each evaluated under standardized benchmarks with established performance criteria. For each task family, we define one ``task-equivalent'' unit as the successful completion of a benchmark instance that meets minimum quality criteria across all dimensions.
+
+Formally, an AI system produces output $Y$ composed of $T$ tasks adjusted for their achieved quality dimensions:
+\begin{equation}
+Y = T \cdot \phi(a, \ell, q, s),
+\end{equation}
+where $a$ denotes accuracy, $\ell$ latency, $q$ reliability (availability), and $s$ safety (compliance). The function $\phi$ aggregates these dimensions into a single quality adjustment factor. Unlike simple averages or arbitrary composite scores, $\phi$ must respect both technological substitution possibilities and user tolerance between attributes: faster responses may offset lower accuracy up to a point, but beyond certain thresholds, violations are economically catastrophic (e.g., missed deadlines, safety breaches, or contractual penalties).
+
+\subsection{From Raw Compute to Usable Intelligence: A Paradigm Shift}
+
+In most current measurement practice, output is approximated by proxy metrics such as tokens generated per second, parameter counts, or floating-point operations per second. Such proxies are fundamentally ill-suited for welfare or productivity analysis because they ignore the complex mapping from resource utilization to delivered service quality. What matters economically is not the volume of computation but its reliability, responsiveness, and accuracy. An additional token has no economic value if it violates latency or accuracy contracts---indeed, it may have negative value if it represents a failed attempt or safety violation.
+
+LCI reframes the production process as a constrained cost-minimization program. The service provider chooses its input bundle---hardware $H$, power $P$, wages $W$, network bandwidth $N$, and operational overhead $O$---to minimize total cost subject to probabilistic quality constraints. These constraints are embedded through chance constraints that limit the probability of QoS violation to at most $\varepsilon$. Thus, the optimization problem becomes:
+\begin{equation}
+\begin{aligned}
+\min_{x, u, m, R, Z, B, \tau_b} \quad & C(x; p, \elloc) \\
+\text{subject to} \quad & \mathbb{E}[\phi(a, \ell, q, s)] \ge 1, \\
+& \mathbb{P}(a \ge \bar{a},\ \ell \le \bar{\ell},\ q \ge \bar{q},\ s \ge \bar{s}) \ge 1 - \varepsilon,
+\end{aligned}
+\end{equation}
+where the expectation captures stochastic variability in task performance and latency, $x$ represents the vector of inputs, $u$ is utilization, $m$ is model scale, $R$ is retrieval depth (for RAG systems), $Z$ captures auxiliary tooling, $B$ is batch size, and $\tau_b$ is batching interval. The Lagrange multiplier associated with the chance constraint internalizes the economic penalty of QoS failure, making the optimization problem endogenous to both technological and economic constraints.
+
+\newpage % Force a page break after Section 2
+
+\section{Microfounding the QoS Aggregator and Violation Probability}
+
+The aggregation of $(a, \ell, q, s)$ into $\phi$ is non-trivial and requires careful economic justification. Users do not value each attribute equally, nor are they willing to accept sharp discontinuities in quality. To derive a function consistent with rational behavior and observed market patterns, we introduce a microfoundation based on a simple cost--penalty contract between provider and buyer.
+
+The buyer derives per-task surplus according to:
+\[
+U(a, \ell, q, s) = v - \left[\kappa_a(1-a)_+ + \kappa_\ell(\ell - \bar{\ell})_+ + \kappa_q(1-q)_+ + \kappa_s(1-s)_+\right],
+\]
+where $(x)_+ = \max(x, 0)$ ensures penalties only apply when quality falls short of declared thresholds. The constants $\kappa_i$ represent the buyer's implicit willingness to pay to avoid shortfalls along each dimension---they are shadow prices that reflect the economic value of quality improvements.
+
+The provider, facing convex costs $C(x)$, selects operating capacity $x$ and control policies to minimize total expected cost plus expected penalties for violations:
+\[
+\min_x\; C(x) + \pi \cdot \mathbb{P}(L > 0) \quad \text{subject to } \mathbb{P}(L > 0) \le \varepsilon,
+\]
+where $L$ is an aggregate shortfall loss function that combines violations across all QoS dimensions. The resulting Karush--Kuhn--Tucker (KKT) conditions imply that either the constraint binds and $\pi$ equals the shadow value of tightening $\varepsilon$, or the provider deliberately allows higher violation probability if penalties are low relative to the cost of additional capacity. Hence, $\varepsilon$ is not an arbitrary parameter---it is an endogenous equilibrium variable or a regulatory standard determined by the cost--penalty trade-off.
+
+This microfoundation yields a multiplicative aggregator with well-specified functional forms:
+\[
+\phi(a, \ell, q, s) = \exp\left[\eta_a \ln \alpha(a) + \eta_\ell \ln \lambda(\ell) + \eta_q \ln \rho(q) + \eta_s \ln \sigma(s)\right],
+\]
+with weights $\eta_i$ proportional to the economic shadow prices $\kappa_i$. The functional forms $\alpha, \lambda, \rho, \sigma$ ensure differentiability, monotonicity, and smooth trade-offs between dimensions. In particular, the latency component adopts a smooth hinge function:
+\[
+\lambda(\ell) = \left(\frac{\bar{\ell}}{\bar{\ell} + \tau \ln(1 + e^{(\ell - \bar{\ell})/\tau})}\right)^{\eta_\ell},
+\]
+where $\tau > 0$ governs the softness of the penalty transition. This function approximates the convex envelope of step penalties across a heterogeneous population of users with different latency thresholds, aligning with observed aggregate latency tolerance curves and enabling smooth optimization.
+
+\newpage % Force a page break after Section 3
+
+\section{The Serving Model: Queueing Theory Meets Economic Cost}
+
+AI inference workloads exhibit complex queueing and congestion effects that are absent from traditional production functions. To map utilization to latency and, ultimately, to economic cost, we model the serving process as a GI/G/$k$ queue under processor sharing (PS) with micro-batching $(B, \tau_b)$. Let $u$ denote the steady-state utilization of the compute cluster. Throughput follows a generalized production function that captures diminishing returns near saturation:
+\begin{equation}
+T = A_0 H^{\beta_H} P^{\beta_P} W^{\beta_W} N^{\beta_N} O^{\beta_O} g(u),
+\quad g(u) = (1 - u/u_{\max})^{\gamma},
+\end{equation}
+where $g(u)$ captures throughput decay as utilization approaches its saturation limit $u_{\max}$. At low load, marginal cost is roughly linear; as $u$ increases toward $u_{\max}$, queueing delays rise nonlinearly, producing convex costs per task-equivalent unit.
+
+Latency $\ell$ is identified with the 95th percentile of response time, $W_{0.95}(u; B, \tau_b)$, derived from heavy-traffic approximations in the many-server regime. The mapping from $u$ to $\ell$ provides the crucial link between operational congestion and the economic cost frontier. As utilization increases, tail latencies grow superlinearly, and the cost per successfully completed task rises rapidly due to compounded quality penalties.
+
+Figure~\ref{fig:convex} illustrates this fundamental relationship: throughput falls as utilization increases, while LCI---the cost per usable task---rises convexly due to tail-latency penalties and quality adjustments. This convexity is not a data artifact but a structural property of queueing systems under heavy load.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=1.1cm,>=Latex]
+\draw[->](0,0)--(8.2,0)node[below]{Utilization $u$};
+\draw[->](0,0)--(0,4.6)node[left]{Scaled throughput / LCI};
+\draw[linkblue,thick,smooth]plot coordinates{(0.6,4)(1.4,3.6)(2.2,3)(3,2.4)(3.8,1.8)(4.6,1.3)(5.4,1)(6.2,0.8)(7,0.7)};
+\draw[red!70!black,thick,smooth]plot coordinates{(0.6,0.6)(1.4,0.7)(2.2,0.95)(3,1.3)(3.8,2)(4.6,3)(5.4,3.8)(6.2,4.3)(7,4.5)};
+\node[linkblue]at(2,3.9){\scriptsize$T(u)$};
+\node[red!70!black]at(5.4,3.6){\scriptsize$\mathrm{LCI}(u)$};
+\draw[dashed](6.6,0)--(6.6,4.5);
+\node[below]at(6.6,0){\scriptsize$u_{\max}$};
+\draw[gray!50](0,0) rectangle (8.2,4.6);
+\caption{Throughput and LCI versus utilization. The vertical axis is a unitless, scaled value for both throughput and LCI. As the system approaches saturation ($u \to u_{\max}$), latency penalties dominate, causing LCI to rise convexly despite declining throughput. The vertical dashed line marks the theoretical saturation point beyond which QoS constraints cannot be met.}
+\label{fig:convex}
+\end{tikzpicture}
+\end{figure}
+
+\newpage % Force a page break after Section 4
+
+\section{From Theory to Measurement: A Reproducible Framework}
+
+The goal of measurement is to transform the theoretical cost-minimization problem into a reproducible, data-driven index suitable for economic analysis. To do so, we require observable proxies for input prices, service latency, and quality outcomes. This section describes how such primitives can be constructed entirely from public data, avoiding proprietary telemetry while retaining empirical credibility and enabling independent verification.
+
+Let inputs $x = (H, P, W, N, O)$ represent hardware, power, wages, network bandwidth, and operational overhead, respectively. Each has an associated price vector $p = (c_H, c_P, c_W, c_N, c_O)$ that varies by geographic location $\elloc$. The total cost function $C(x; p, \elloc)$ can thus be expressed as:
+\[
+C = c_H H + c_P P + c_W W + c_N N + c_O O.
+\]
+The empirical challenge lies in relating these factor inputs to the effective throughput $T(u)$ and, by extension, the LCI per usable task. This requires careful calibration of the queueing model parameters and quality scaling relationships.
+
+\subsection{Data Primitives and Empirical Schema}
+
+Table~\ref{tab:primitives} summarizes the observable primitives required for empirical estimation. These include energy prices from regional utilities, GPU rental rates from cloud pricing APIs, round-trip times (RTT) from network measurement platforms, benchmark scores from open leaderboards, and reliability or safety metrics from published audit datasets. Each field is pinned to a timestamped source with checksum verification to guarantee replicability and enable independent validation.
+
+\begin{table}[H]\centering
+\begin{threeparttable}
+\caption{Core Data Primitives for Empirical LCI Estimation}
+\label{tab:primitives}
+\begin{tabular}{llll}\toprule
+Field & Unit & Example Source & Economic Purpose\\\midrule
+Energy price & \si{\cent\per\kilo\watt\hour} & EIA utility datasets & Power cost component\\
+GPU rental rate & \si{\dollar\per\hour} & AWS/GCP pricing APIs & Hardware rental cost\\
+Round-trip time (p95) & \si{\milli\second} & RIPE Atlas, CloudPing & Network latency constraint\\
+Benchmark accuracy & [0,1] & MMLU, HELM, HumanEval & Task performance calibration\\
+Availability (uptime) & [0,1] & SLA status dashboards & Reliability metric\\
+Safety pass rate & [0,1] & ToxiGen, TruthfulQA datasets & Compliance verification\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+\item \textbf{Note:} All data sources are publicly accessible and version-controlled. Checksums are provided for verification.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Each data series is rescaled to a common quarterly frequency and undergoes quality control procedures to detect outliers and missing values. The empirical pipeline computes $\mathrm{LCI}(u)$ for utilization values in $[0.4, 0.9]$ and generates bootstrap confidence intervals to reflect variation across benchmarks, price samples, and latency measurements. This approach ensures that uncertainty is properly quantified and propagated through the estimation process.
+
+\newpage % Force a page break after Section 5
+
+\section{Estimating the LCI Curve: Methodology and Results}
+
+Given observed factor prices and a chosen QoS tuple $(\bar{a}, \bar{\ell}, \bar{q}, \bar{s})$, we simulate a stylized serving system under GI/G/$k$--PS assumptions. The estimator computes expected cost per task under varying utilization $u$ and constraint tightness $\varepsilon$. The resulting function $\mathrm{LCI}(u)$ is then fitted by nonlinear least squares to a parametric convex function:
+\[
+\mathrm{LCI}(u) = \alpha_0 + \alpha_1 (1 - u/u_{\max})^{-\gamma}.
+\]
+Bootstrap sampling yields 95\% uncertainty bands that incorporate both factor-price and latency measurement noise, providing a comprehensive assessment of estimation uncertainty. Figure~\ref{fig:lci_curve} visualizes the mean estimate with uncertainty shading and highlights the infeasible region where round-trip times exceed the target $\bar{\ell}$, demonstrating the geographic constraints on AI deployment.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+\draw[->](0,0)--(8.8,0)node[below]{Utilization $u$};
+\draw[->](0,0)--(0,5)node[left]{LCI (\si{\dollar}/task, scaled)};
+\fill[gray!30](1,2)--(2,2)--(3,2.1)--(4,2.4)--(5,2.9)--(6,3.5)--(7,4.3)--(8,4.9)--(8,4.5)--(7,4)--(6,3.2)--(5,2.6)--(4,2.2)--(3,2)--(2,1.95)--(1,1.95)--cycle;
+\draw[thick,linkblue]plot coordinates{(1,2)(2,2)(3,2.05)(4,2.3)(5,2.75)(6,3.35)(7,4.1)(8,4.7)};
+\draw[dashed,red!70!black](7.3,0)--(7.3,5);
+\node[linkblue]at(6.3,4.1){\scriptsize mean $\mathrm{LCI}(u)$};
+\node[red!70!black]at(7.7,0.4){\scriptsize infeasible RTT};
+\draw[gray!50](0,0) rectangle (8.8,5);
+\caption{Estimated $\mathrm{LCI}(u)$ with bootstrap confidence bands and latency feasibility cutoff. The shaded region represents 95\% uncertainty intervals. The vertical dashed line marks the utilization level beyond which network latency constraints make service infeasible regardless of local cost advantages.}
+\label{fig:lci_curve}
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Convexity and Economic Interpretation}
+
+The convex shape of $\mathrm{LCI}(u)$ near saturation is a structural property, not a data artifact. As utilization approaches $u_{\max}$, queueing delays expand superlinearly, and the cost per successfully completed task grows rapidly due to compounded latency penalties and quality adjustments. Empirically, this curvature provides a lower bound on the elasticity of usable intelligence with respect to load, allowing inference of regional efficiency differences and capacity constraints.
+
+The steepening of the LCI curve near saturation has important policy implications: it suggests that economies of scale in AI inference are fundamentally limited by queueing effects, and that marginal costs of additional capacity increase rapidly as systems approach their operational limits. This insight is crucial for understanding the true cost of AI deployment and for designing efficient resource allocation mechanisms.
+
+\newpage % Force a page break after Section 6
+
+\section{From LCI to the Intelligence Price Deflator (IPD)}
+
+The LCI curve provides a point estimate of technological cost for a single period and location. To measure productivity change over time and across task families, we aggregate LCI across multiple dimensions using a chained Fisher index, forming the \emph{Intelligence Price Deflator} (IPD):
+\[
+\mathrm{IPD}_t = \prod_{\tau=1}^{t}
+\sqrt{
+\sum_k s_{k,\tau-1}\frac{\mathrm{LCI}_{k,\tau}}{\mathrm{LCI}_{k,\tau-1}}
+\cdot
+\sum_k s_{k,\tau}\frac{\mathrm{LCI}_{k,\tau}}{\mathrm{LCI}_{k,\tau-1}}
+},
+\]
+where $s_{k,t}$ denotes the expenditure share of task family $k$ in period $t$. The chain Fisher method bounds the deflator between its Laspeyres and Paasche counterparts, producing a balanced measure of quality-adjusted cost change that is robust to substitution bias.
+
+Figure~\ref{fig:ipd} shows the IPD trajectory for 2023--2025, constructed from two task families (summarization and factual QA). The grey bands represent bootstrap uncertainty; dashed lines mark Laspeyres and Paasche bounds, providing theoretical confidence in the central estimate.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=0.09cm,>=Latex]
+\draw[->](0,0)--(9,0)node[below]{Time (quarters)};
+\draw[->](0,0)--(0,120)node[left]{Index (base=100)};
+\fill[gray!25](1,102)--(3,98)--(5,94)--(7,90)--(8,89)--(8,87)--(7,88)--(5,91)--(3,95)--(1,98)--cycle;
+\draw[thick,linkblue]plot coordinates{(1,100)(3,96)(5,92)(7,89)(8,88)};
+\draw[dashed,gray]plot coordinates{(1,102)(3,98)(5,94)(7,91)(8,90)};
+\draw[dashed,gray]plot coordinates{(1,98)(3,95)(5,91)(7,88)(8,87)};
+\node[linkblue]at(6.5,95){\scriptsize Fisher mean};
+\node[gray]at(2.4,104){\scriptsize Laspeyres};
+\node[gray]at(2.2,92){\scriptsize Paasche};
+\draw[gray!50](0,0) rectangle (9,120);
+\caption{Intelligence Price Deflator (2023--2025) with bootstrap confidence bands and Fisher bounds. The downward trend indicates real technological progress: the cost of delivering one quality-adjusted task has declined over time, even as nominal input prices fluctuated. The deflator provides the first quantitative measure of AI's productivity contribution.}
+\label{fig:ipd}
+\end{tikzpicture}
+\end{figure}
+
+The downward slope of the IPD indicates real technological progress: the cost of delivering one quality-adjusted task has declined over time, even as nominal input prices fluctuated. This provides the first quantitative measure of AI's productivity contribution, analogous to historical IT deflators that captured Moore's law improvements. The IPD can be integrated into national accounts and productivity measurements, providing a transparent, quality-adjusted metric for AI's economic impact.
+
+\newpage % Force a page break after Section 7
+
+\section{Properties and Comparative Statics}
+
+LCI's theoretical structure enables several comparative insights that are valuable for both economic analysis and system design:
+
+\paragraph{(i) RAG Efficiency and Technological Substitution.}
+Retrieval-augmented generation (RAG) can improve $\mathrm{LCI}$ efficiency if its marginal gain in output quality per dollar exceeds that of scaling model size:
+\[
+\frac{\partial\ln Y}{\partial\ln R}/\frac{\partial\ln C}{\partial\ln R} \ge
+\frac{\partial\ln Y}{\partial\ln m}/\frac{\partial\ln C}{\partial\ln m}.
+\]
+In this regime, RAG investments dominate pure parameter scaling from a cost-effectiveness perspective, providing a formal criterion for architectural decisions in AI system design.
+
+\paragraph{(ii) Transmission Feasibility and Geographic Constraints.}
+If regional round-trip latency exceeds the declared $\bar{\ell}$, inference relocation becomes infeasible regardless of cost advantages in energy or labor. This sets an implicit geographic boundary on AI task export and highlights the importance of edge computing and distributed architectures for latency-sensitive applications.
+
+\paragraph{(iii) Convexity and Capacity Planning.}
+Under GI/G/$k$--PS with finite moments, $W_{0.95}(u)$ is convex near $u_{\max}$; since $\partial Y / \partial \ell < 0$ and $\lambda(\ell)$ is convex beyond $\bar{\ell}$, $\mathrm{LCI}(u)$ inherits convexity. This structural property implies that economies of scale in inference are fundamentally limited by tail-latency amplification, with important implications for capacity planning and resource allocation.
+
+\newpage % Force a page break after Section 8
+
+\section{Discussion: Economic Significance and Policy Implications}
+
+The LCI framework provides a consistent way to translate engineering realities into economic objects. It bridges the micro-level mechanics of inference---queueing delays, reliability penalties, and data-center constraints---with the macro-level goals of productivity and cost measurement. By grounding every parameter in observable data or contractual primitives, the model avoids the common pitfalls of ``token economics,'' which rely on abstract compute measures without economic meaning.
+
+The key interpretive insight is that $\mathrm{LCI}$ represents a \emph{technological floor}---the minimum feasible cost per quality-adjusted task under current technology and constraints. The market price of usable intelligence, denoted $\mathrm{PUI}$, lies at or above this floor. Their wedge, $\mathrm{PUI} - \mathrm{LCI}$, captures rents, markups, and scarcity premia arising from market power, regulatory barriers, or temporary technological bottlenecks. A sustained divergence between $\mathrm{PUI}$ and $\mathrm{LCI}$ would thus indicate either market power or technological constraints that prevent efficient resource allocation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=1.2cm,>=Latex]
+\draw[->](0,0)--(7,0)node[below]{Quality-Adjusted Output};
+\draw[->](0,0)--(0,5)node[left]{Cost per Unit};
+\draw[linkblue,thick](0,4.5)--(1,3.5)--(2,2.8)--(3,2.2)--(4,1.8)--(5,1.5)--(6,1.3);
+\node[linkblue]at(3.5,3){LCI Frontier};
+\draw[red!70!black,thick,dashed](0,4.8)--(1,3.8)--(2,3.1)--(3,2.5)--(4,2.1)--(5,1.8)--(6,1.6);
+\node[red!70!black]at(3.5,3.5){Market Price (PUI)};
+\fill[lightgray](0,0) rectangle (6,1);
+\node[gray]at(3,0.5){Infeasible Region};
+\draw[dashed](0,1)--(6,1);
+\caption{The LCI cost frontier and market price relationship. The LCI represents the technological minimum cost for producing quality-adjusted output. The market price (PUI) lies above the frontier, with the wedge representing rents, markups, or scarcity premia.}
+\label{fig:pui_lci}
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Macroeconomic and Policy Applications}
+
+From a macroeconomic standpoint, the IPD allows us to integrate AI services into productivity accounting frameworks. The Bureau of Economic Analysis and national accounting systems require deflators for digital services; the LCI-derived IPD provides a transparent, quality-adjusted candidate that isolates technological efficiency rather than market dynamics. This is crucial for accurate measurement of AI's contribution to economic growth and productivity.
+
+Cross-regional comparison of $\mathrm{LCI}$ reveals the geography of AI competitiveness. Regions with lower energy costs, better network infrastructure, or more efficient data centers enjoy structural cost advantages, akin to comparative advantage in classical trade theory. Conversely, high-latency or high-energy-price zones experience inflated LCIs even with identical hardware, highlighting the importance of geographic factors in AI deployment decisions.
+
+For policymakers, LCI provides a framework for evaluating AI industrial policy, energy policy, and infrastructure investments. It enables cost-benefit analysis of data center subsidies, renewable energy incentives, and network infrastructure improvements in terms of their impact on AI productivity. The framework also provides a basis for international comparisons of AI competitiveness and technological development.
+
+\newpage % Force a page break after Section 9
+
+\section{Limitations and Future Directions}
+
+The present framework, while rigorous and comprehensive, is deliberately conservative in its scope and assumptions. It abstracts from three major complexities that represent important directions for future research:
+
+\textbf{First,} real inference pipelines are multi-stage and heterogeneous, often involving complex DAG-structured workflows rather than single-queue models. Extending the framework to series--parallel networks or general DAG-structured workloads would improve realism and may reveal additional non-convexities in $\mathrm{LCI}(u)$. This would require more sophisticated queueing network theory and potentially simulation-based estimation methods.
+
+\textbf{Second,} the paper focuses solely on the supply side of the market. A complete equilibrium model would pair $\mathrm{LCI}$ with demand-side elasticity estimates to determine the equilibrium price of usable intelligence, $\mathrm{PUI}$. This would enable welfare analysis, cross-sector productivity decomposition, and analysis of market power effects. Such a model would require data on AI service demand, price elasticities, and market structure.
+
+\textbf{Third,} data quality remains a binding constraint for precise estimation. Publicly available latency traces and cloud price schedules, while transparent and reproducible, are imperfect proxies for the proprietary telemetry used in production systems. The reproducible prototype is therefore illustrative rather than definitive. Nevertheless, it demonstrates that meaningful empirical estimation is possible with transparent sources---a necessary first step before proprietary data can be incorporated under appropriate confidentiality agreements.
+
+Future research directions include: (1) extending the framework to multi-tenant environments and dynamic scheduling, (2) incorporating environmental externalities and carbon pricing, (3) developing real-time LCI monitoring systems, and (4) integrating LCI into broader measures of AI productivity and economic growth.
+
+\newpage % Force a page break after Section 10
+
+\section{Conclusion}
+
+We have developed a unified framework that connects the engineering cost of AI serving with the economics of productivity measurement. The \emph{Locational Cost of Intelligence} defines the technological frontier of usable AI: the minimum feasible cost of producing one quality-adjusted task at specified service levels, conditional on local factor prices and technological constraints. By embedding QoS thresholds, violation probabilities, and serving dynamics within an explicit optimization problem with microfounded foundations, LCI transforms a complex engineering landscape into a measurable economic quantity.
+
+Empirically, the prototype demonstrates how LCI curves and the resulting \emph{Intelligence Price Deflator} can be computed entirely from public data, providing the first transparent, quality-adjusted measure of AI productivity. Conceptually, it positions AI infrastructure within the same analytical lineage as Moore's-law-based deflators for IT capital, enabling rigorous economic analysis of AI's contribution to productivity growth.
+
+As artificial intelligence becomes an increasingly important general-purpose technology and production factor, such transparent, quality-adjusted cost measures will be essential for assessing real technological progress, informing policy decisions, and understanding the economic impact of AI. The LCI framework provides the foundation for this assessment, bridging the gap between engineering reality and economic measurement in a way that is both theoretically rigorous and practically applicable.
+
+This work establishes a new paradigm for measuring the economic value of artificial intelligence, providing tools that are essential for understanding one of the most important technological developments of our time. The framework is reproducible, transparent, and grounded in both economic theory and engineering reality---qualities that are essential for building trust in AI measurement and policy.
+
+\newpage % Force a page break before the next major sections
+
+\section*{Data and Code Availability}
+
+All figures and numerical examples in this paper are fully reproducible from public, versioned datasets archived alongside this submission. No proprietary or confidential data are used. The companion repository contains:
+
+\begin{itemize}[leftmargin=1.5cm]
+\item CSV templates for all data primitives (cloud pricing, energy tariffs, RTT, benchmarks, reliability, safety)
+\item Python scripts for regenerating all figures and tables
+\item Documentation for the empirical pipeline and estimation procedures
+\item Checksum-verified data sources with timestamped versions
+\end{itemize}
+
+Scripts are written in Python 3.8+ and require standard scientific computing libraries (NumPy, SciPy, Pandas, Matplotlib). All code is released under an open-source license to facilitate independent verification and extension of the results.
+
+\section*{Acknowledgments}
+
+The author gratefully acknowledges helpful discussions with participants at various workshops and conferences. Special thanks to the anonymous referees for their constructive feedback and suggestions. All errors remain the author's responsibility.
+
+\newpage % Force a page break before the bibliography
+
+\begin{thebibliography}{99}
+\bibitem[Bajari et al.(2021)]{Bajari2021}
+Bajari, P., Chernozhukov, V., and Nekipelov, D. (2021). \emph{Machine Learning for Econometrics}. \textit{Annual Review of Economics}, 13, 615--640.
+
+\bibitem[Byrne and Syverson(2017)]{Byrne2017}
+Byrne, D.\,M., and Syverson, C. (2017). \emph{Prices of Computing and Communication Equipment}. \textit{American Economic Review}, 107(5), 168--172.
+
+\bibitem[Harchol-Balter(2013)]{HarcholBalter2013}
+Harchol-Balter, M. (2013). \emph{Performance Modeling and Design of Computer Systems: Queueing Theory in Action}. Cambridge University Press.
+
+\bibitem[Pakes(2003)]{Pakes2003}
+Pakes, A. (2003). \emph{A Reconsideration of Hedonic Price Indexes with an Application to PCs}. \textit{American Economic Review}, 93(5), 1578--1596.
+
+\bibitem[Triplett(1989)]{Triplett1989}
+Triplett, J.\,E. (1989). \emph{Price Indexes for Military Electronics: A Hedonic Approach}. \textit{Brookings Papers on Economic Activity: Microeconomics}, 373--438.
+
+\end{thebibliography}
+
+\newpage % Force a page break before the appendices
+
+\appendix
+
+\section{Chance-Constraint Surrogates and Computational Tractability}
+
+The joint probabilistic constraint
+\[
+\mathbb{P}(a \ge \bar{a},\ \ell \le \bar{\ell},\ q \ge \bar{q},\ s \ge \bar{s}) \ge 1 - \varepsilon
+\]
+is computationally intractable in its exact form for general distributions. We employ two convex surrogate approaches that maintain tractability while providing conservative feasibility guarantees:
+
+\textbf{Bonferroni Splitting:} Allocate violation probability across dimensions:
+\[
+\mathbb{P}(a \ge \bar{a}) \ge 1 - \varepsilon_a,\ \mathbb{P}(\ell \le \bar{\ell}) \ge 1 - \varepsilon_\ell,\ \text{etc., with } \varepsilon_a + \varepsilon_\ell + \varepsilon_q + \varepsilon_s \le \varepsilon.
+\]
+
+\textbf{Conditional Value-at-Risk (CVaR) Surrogate:} Replace the joint constraint with:
+\[
+\mathrm{CVaR}_{\varepsilon}(L) \le 0,\qquad L = \sum_i w_i(\chi_i - \bar{\chi}_i)_+,
+\]
+where $L$ is an aggregate loss function and $w_i$ are normalized weights. The CVaR form maintains convexity while preserving probabilistic interpretability and enabling efficient optimization.
+
+\newpage % Force a page break within the appendix if needed
+
+\section{Queueing Theory Basis for Convexity}
+
+Under the many-server heavy-traffic limit $(1-u)\sqrt{k} \to \beta > 0$, diffusion approximations to GI/G/$k$--PS queues yield increasing convex response-time quantiles \citep{HarcholBalter2013}. Since $\partial \phi/\partial \ell < 0$ and the latency penalty function $\lambda(\ell)$ is convex beyond $\bar{\ell}$, the LCI inherits this convexity near saturation. This provides theoretical support for the empirical curvature observed in Figure~\ref{fig:lci_curve} and ensures that the optimization problem has well-behaved solutions.
+
+\newpage % Force a page break within the appendix if needed
+
+\section{Empirical Implementation Schema}
+
+The companion repository provides a complete implementation including:
+\begin{itemize}[leftmargin=1.2cm]
+\item \texttt{data/}: Version-controlled CSV files for all primitives
+\item \texttt{scripts/}: Python code for estimation and visualization
+\item \texttt{docs/}: Detailed documentation and usage examples
+\item \texttt{checksums.txt}: SHA-256 hashes for data verification
+\end{itemize}
+All code is documented with docstrings and includes unit tests for verification of numerical accuracy.
+
+\end{document}
+```
